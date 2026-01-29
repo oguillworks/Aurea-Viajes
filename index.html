@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUREA | Bespoke Travel Curators</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --accent: #c5a059;
+            --bg-light: #faf9f6;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--primary);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(250,249,246,1) 100%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        .image-zoom:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Preloader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor hidden md:block" id="cursor"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <h2 class="text-3xl tracking-[0.5em] serif italic">AUREA</h2>
+            <div class="w-12 h-[1px] bg-gray-300 mx-auto mt-2"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 px-8 py-6 flex justify-between items-center transition-all duration-500" id="navbar">
+        <div class="flex items-center space-x-12">
+            <div class="text-2xl font-light tracking-[0.3em] serif">AUREA</div>
+            <div class="hidden lg:flex space-x-8 text-[10px] tracking-widest uppercase font-light">
+                <div class="relative group">
+                    <a href="#" class="nav-link">Destinos</a>
+                    <div class="absolute top-full left-0 mt-4 w-48 bg-white shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 p-4 border-t border-accent">
+                        <ul class="space-y-3 normal-case tracking-normal font-normal text-sm">
+                            <li><a href="#" class="hover:text-accent">Islas Privadas</a></li>
+                            <li><a href="#" class="hover:text-accent">Retiros Alpinos</a></li>
+                            <li><a href="#" class="hover:text-accent">Safari de Lujo</a></li>
+                            <li><a href="#" class="hover:text-accent">Villas Mediterráneas</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <a href="#experiencias" class="nav-link">Experiencias</a>
+                <a href="#sobre-nosotros" class="nav-link">Sobre Nosotros</a>
+            </div>
+        </div>
+        <div class="flex items-center space-x-6">
+            <a href="#contacto" class="border border-black px-6 py-2 text-[10px] tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all">Consultoría</a>
+            <button class="lg:hidden text-2xl">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img id="hero-img" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover transition-opacity duration-1000" alt="Playa paradisíaca de lujo">
+            <div class="absolute inset-0 hero-gradient"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4">
+            <span class="block text-xs uppercase tracking-[0.5em] mb-4 opacity-70">El arte de viajar sin límites</span>
+            <h1 class="text-5xl md:text-8xl font-light italic serif leading-tight mb-8">Redefiniendo el <br> Horizonte</h1>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                <button onclick="generateNewHero()" class="text-[10px] tracking-[0.3em] uppercase border-b border-black pb-1 hover:text-accent hover:border-accent transition-all">Explorar Colección</button>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-10 hidden md:block">
+            <p class="text-[10px] tracking-[0.2em] uppercase vertical-text transform rotate-90 origin-left">Est. 1994</p>
+        </div>
+    </section>
+
+    <!-- Featured Experiences -->
+    <section id="experiencias" class="py-32 px-8 lg:px-24">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20 reveal">
+                <div class="md:w-1/2">
+                    <h2 class="text-4xl md:text-6xl serif italic mb-6">Experiencias Curadas</h2>
+                    <p class="text-sm font-light leading-relaxed text-gray-500">No solo diseñamos viajes; esculpimos momentos que trascienden el tiempo. Desde cenas bajo las estrellas en el Sahara hasta acceso exclusivo a palacetes venecianos.</p>
+                </div>
+                <div class="mt-8 md:mt-0">
+                    <span class="text-[10px] uppercase tracking-widest border-b border-accent pb-1 cursor-pointer">Ver todas las expediciones</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Card 1 -->
+                <div class="reveal group">
+                    <div class="overflow-hidden mb-6 aspect-[3/4] image-zoom transition-all duration-700">
+                        <img id="exp-1" src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-1000" alt="Resort Maldivas">
+                    </div>
+                    <span class="text-[9px] uppercase tracking-widest text-accent font-semibold">Maldivas</span>
+                    <h3 class="text-2xl serif mt-2 group-hover:italic transition-all">El Refugio de Zafiro</h3>
+                    <p class="text-xs text-gray-400 mt-4 leading-relaxed">Villas sobre el agua con servicio de mayordomo las 24 horas y arrecifes privados.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="reveal group" style="transition-delay: 200ms;">
+                    <div class="overflow-hidden mb-6 aspect-[3/4] image-zoom transition-all duration-700">
+                        <img id="exp-2" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-1000" alt="Alpes Suizos">
+                    </div>
+                    <span class="text-[9px] uppercase tracking-widest text-accent font-semibold">Suiza</span>
+                    <h3 class="text-2xl serif mt-2 group-hover:italic transition-all">Cumbres de Silencio</h3>
+                    <p class="text-xs text-gray-400 mt-4 leading-relaxed">Chalet privado en Zermatt con acceso directo a pistas y chef estrella Michelin.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="reveal group" style="transition-delay: 400ms;">
+                    <div class="overflow-hidden mb-6 aspect-[3/4] image-zoom transition-all duration-700">
+                        <img id="exp-3" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-1000" alt="Toscana">
+                    </div>
+                    <span class="text-[9px] uppercase tracking-widest text-accent font-semibold">Italia</span>
+                    <h3 class="text-2xl serif mt-2 group-hover:italic transition-all">Alma de la Toscana</h3>
+                    <p class="text-xs text-gray-400 mt-4 leading-relaxed">Viñedos centenarios, cata de vinos privados y estancia en un castillo del siglo XII.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services / Philosophy -->
+    <section id="sobre-nosotros" class="bg-stone-900 text-white py-32 px-8 lg:px-24">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="reveal">
+                <h2 class="text-4xl md:text-6xl serif italic mb-8">Nuestra Filosofía de lo Exclusivo</h2>
+                <div class="space-y-12 mt-12">
+                    <div class="border-l border-accent pl-6">
+                        <h4 class="text-lg serif italic mb-2">Diseño Invisible</h4>
+                        <p class="text-sm font-light text-gray-400">Nos encargamos de cada detalle logístico para que su única ocupación sea estar presente.</p>
+                    </div>
+                    <div class="border-l border-accent pl-6">
+                        <h4 class="text-lg serif italic mb-2">Acceso Inigualable</h4>
+                        <p class="text-sm font-light text-gray-400">Nuestra red global abre puertas que para otros permanecen cerradas.</p>
+                    </div>
+                    <div class="border-l border-accent pl-6">
+                        <h4 class="text-lg serif italic mb-2">Sostenibilidad Consciente</h4>
+                        <p class="text-sm font-light text-gray-400">Lujo que respeta el entorno y apoya a las comunidades locales que visitamos.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="relative reveal h-[600px]">
+                <img src="https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000 rounded-sm" alt="Viajero elegante">
+                <div class="absolute -bottom-10 -left-10 bg-accent p-12 hidden md:block">
+                    <p class="serif text-3xl italic">"El viaje perfecto es aquel que te cambia para siempre."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contacto" class="py-32 px-8 lg:px-24 bg-white">
+        <div class="max-w-3xl mx-auto text-center reveal">
+            <h2 class="text-5xl serif italic mb-8">Comience su Historia</h2>
+            <p class="font-light text-gray-500 mb-12">Nuestros curadores están listos para diseñar su próxima gran expedición. Solo atendemos bajo cita previa.</p>
+            
+            <form id="contactForm" class="space-y-8 text-left">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="border-b border-gray-200 py-2">
+                        <label class="text-[9px] uppercase tracking-widest text-gray-400">Nombre Completo</label>
+                        <input type="text" class="w-full bg-transparent outline-none py-2 font-light" placeholder="Sr./Sra. Alexander">
+                    </div>
+                    <div class="border-b border-gray-200 py-2">
+                        <label class="text-[9px] uppercase tracking-widest text-gray-400">Correo Electrónico</label>
+                        <input type="email" class="w-full bg-transparent outline-none py-2 font-light" placeholder="nombre@lifestyle.com">
+                    </div>
+                </div>
+                <div class="border-b border-gray-200 py-2">
+                    <label class="text-[9px] uppercase tracking-widest text-gray-400">Interés / Destino</label>
+                    <select class="w-full bg-transparent outline-none py-2 font-light appearance-none">
+                        <option>Expedición Ártica</option>
+                        <option>Safari en Botswana</option>
+                        <option>Crucero Privado en el Egeo</option>
+                        <option>Retiro de Bienestar en Bután</option>
+                    </select>
+                </div>
+                <button type="button" onclick="handleSubmit()" class="w-full bg-black text-white py-4 text-[10px] tracking-[0.4em] uppercase hover:bg-stone-800 transition-all">Solicitar Invitación</button>
+            </form>
+            <div id="successMsg" class="hidden mt-8 text-accent serif italic text-xl">Recibido. Nos pondremos en contacto a la brevedad.</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-8 border-t border-gray-100 bg-white">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-1 md:col-span-2">
+                <h3 class="text-2xl serif tracking-widest mb-6">AUREA</h3>
+                <p class="text-xs text-gray-400 font-light max-w-sm leading-loose">Curadores de viajes de lujo desde 1994. Miembros de la red exclusiva de viajes Virtuoso & Traveller Made.</p>
+            </div>
+            <div>
+                <h4 class="text-[10px] uppercase tracking-widest mb-6 font-semibold">Oficinas</h4>
+                <ul class="text-[11px] text-gray-500 space-y-2 font-light">
+                    <li>Mayfair, Londres</li>
+                    <li>Fifth Ave, Nueva York</li>
+                    <li>Aoyama, Tokio</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-[10px] uppercase tracking-widest mb-6 font-semibold">Síguenos</h4>
+                <ul class="text-[11px] text-gray-500 space-y-2 font-light">
+                    <li>Instagram</li>
+                    <li>LinkedIn</li>
+                    <li>Private Journal</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-20 pt-8 border-t border-gray-50 flex justify-between items-center text-[9px] text-gray-300 uppercase tracking-widest">
+            <p>&copy; 2024 AUREA Bespoke. Todos los derechos reservados.</p>
+            <p>Privacidad | Términos</p>
+        </div>
+    </footer>
+
+    <script>
+        // Preloader Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 1000);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-white', 'shadow-sm', 'py-4');
+                nav.classList.remove('py-6');
+            } else {
+                nav.classList.remove('bg-white', 'shadow-sm', 'py-4');
+                nav.classList.add('py-6');
+            }
+        });
+
+        // Custom Cursor Movement
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2)');
+            el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+        });
+
+        // Reveal Animations on Scroll
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Form Submission Mockup
+        function handleSubmit() {
+            const form = document.getElementById('contactForm');
+            const msg = document.getElementById('successMsg');
+            form.classList.add('opacity-0');
+            setTimeout(() => {
+                form.style.display = 'none';
+                msg.classList.remove('hidden');
+                msg.classList.add('reveal', 'active');
+            }, 500);
+        }
+
+        // Image Generation Simulation (Changes hero on demand)
+        function generateNewHero() {
+            const heroImg = document.getElementById('hero-img');
+            const keywords = ['luxury+villa', 'yacht+ocean', 'private+jet+travel', 'luxury+resort+view'];
+            const random = Math.floor(Math.random() * keywords.length);
+            heroImg.style.opacity = '0';
+            setTimeout(() => {
+                heroImg.src = `https://source.unsplash.com/featured/?${keywords[random]}`;
+                heroImg.onload = () => heroImg.style.opacity = '1';
+            }, 500);
+        }
+
+        // Scroll to contact from button
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
